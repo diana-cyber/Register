@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Usuario</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url('fondo.jpg') no-repeat center center fixed;
+      background-size: cover; 
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .form-box {
+        background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 32px 44px;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.18);
+  width: 420px; /* Más ancho */
+  max-width: 95vw;
+  animation: fadeIn 0.8s;
+  margin-bottom: 40px;
+    }
+    h2 { text-align: center; margin-bottom: 20px; }
+    label {
+      display: block;
+      margin: 12px 0 4px;
+      font-size: 14px;
+    }
+    input[type=text],
+    input[type=password],
+    input[type=email],
+    input[type=number] {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    .error {
+      color: #b90000;
+      font-size: 12px;
+      margin-top: 3px;
+      display: none;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #007BFF;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <div class="form-box">
+    <h2>Formulario de Registro</h2>
+    <form id="formRegistro" novalidate>
+      <label>Nombre</label>
+      <input type="text" id="nombre">
+
+      <label>Apellidos</label>
+      <input type="text" id="apellidos">
+
+      <label>Edad</label>
+      <input type="number" id="edad" min="1" max="99">
+      <div class="error" id="e-edad">Edad debe ser un número entre 1 y 99.</div>
+
+      <label>Teléfono</label>
+      <input type="text" id="telefono" maxlength="10">
+      <div class="error" id="e-telefono">Solo 10 dígitos numéricos.</div>
+
+      <label>Email *</label>
+      <input type="email" id="email" required>
+      <div class="error" id="e-email">Ingrese un correo válido (ejemplo@dominio.com).</div>
+
+      <label>Contraseña *</label>
+      <input type="password" id="password" required>
+      <div class="error" id="e-password">
+        Mín. 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial (#, !, @...).
+      </div>
+
+      <label>Repita la contraseña *</label>
+      <input type="password" id="repassword" required>
+      <div class="error" id="e-repassword">Las contraseñas deben coincidir.</div>
+
+      <button type="submit">Registrarse</button>
+    </form>
+  </div>
+
+<script>
+  // Expresiones regulares
+  const regexPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[#@!$%^&*]).{8,}$/;
+  const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const regexPhone = /^\d{10}$/;
+
+  // Función auxiliar para mostrar/ocultar errores
+  function showError(id, show) {
+    document.getElementById(id).style.display = show ? 'block' : 'none';
+  }
+
+  // Validación en tiempo real y al enviar
+  document.getElementById('formRegistro').addEventListener('submit', function (e) {
+    e.preventDefault(); // Evita recargar página
+    let valid = true;
+
+    // Contraseña
+    const password = document.getElementById('password').value;
+    const passOk = regexPass.test(password);
+    showError('e-password', !passOk);
+    if (!passOk) valid = false;
+
+    // Repetir contraseña
+    const repassword = document.getElementById('repassword').value;
+    const repassOk = password === repassword;
+    showError('e-repassword', !repassOk);
+    if (!repassOk) valid = false;
+
+    // Email
+    const email = document.getElementById('email').value.trim();
+    const emailOk = regexEmail.test(email);
+    showError('e-email', !emailOk);
+    if (!emailOk) valid = false;
+
+    // Edad
+    const edad = document.getElementById('edad').value;
+    const edadNum = Number(edad);
+    const edadOk = edad === '' || (edadNum >= 1 && edadNum <= 99);
+    showError('e-edad', !edadOk);
+    if (!edadOk) valid = false;
+
+    // Teléfono
+    const telefono = document.getElementById('telefono').value.trim();
+    const telOk = telefono === '' || regexPhone.test(telefono);
+    showError('e-telefono', !telOk);
+    if (!telOk) valid = false;
+
+    if (valid) {
+      alert('Registro exitoso');
+      this.reset(); // limpia formulario
+    }
+  });
+</script>
+</body>
+</html>
